@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TO — Trigger Observer | hyFen8ed</title>
+  <meta name="description" content="Spot triggers, ride the 90-second wave, and swap into $0 healthy resets — part of the hyFen8ed suite." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TO" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="firebase-config.js"></script>
+  <style>
+    :root {
+      --or-bg: #000000;
+      --or-surface: #0b0b0b;
+      --or-surface-2: #141414;
+      --or-fg: #ffffff;
+      --or-muted: #9ca3af;
+      --or-border: #242424;
+      --or-accent: #a855f7;
+      --or-accent-fg: #ffffff;
+      --or-accent-soft: rgba(168, 85, 247, 0.16);
+    }
+    html[data-theme="light"] {
+      --or-bg: #ffffff;
+      --or-surface: #f8fafc;
+      --or-surface-2: #f1f5f9;
+      --or-fg: #0a0a0a;
+      --or-muted: #52525b;
+      --or-border: #e4e4e7;
+      --or-accent: #7e22ce;
+      --or-accent-fg: #ffffff;
+      --or-accent-soft: rgba(126, 34, 206, 0.12);
+    }
+    body {
+      background: var(--or-bg);
+      color: var(--or-fg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .font-serif-display { font-family: 'Newsreader', Georgia, serif; }
+    .or-bg { background: var(--or-bg); }
+    .or-card { background: var(--or-surface); }
+    .or-card-2 { background: var(--or-surface-2); }
+    .or-fg { color: var(--or-fg); }
+    .or-muted { color: var(--or-muted); }
+    .or-border { border-color: var(--or-border); }
+    .or-accent-text { color: var(--or-accent); }
+    .or-accent-border { border-color: var(--or-accent); }
+    .or-accent-soft { background: var(--or-accent-soft); }
+    .or-accent-btn { background: var(--or-accent); color: var(--or-accent-fg); }
+    .or-accent-outline { border-color: var(--or-accent); background: var(--or-accent-soft); color: var(--or-accent); }
+    .chip-active { background: var(--or-accent); color: var(--or-accent-fg); border-color: var(--or-accent); font-weight: 600; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-lg mx-auto px-4 py-4 space-y-5">
+
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-2">
+      <div class="inline-flex items-center gap-2 rounded-full border or-border or-card px-3 py-1.5 text-xs font-semibold">
+        <span class="w-2.5 h-2.5 rounded-full" style="background: var(--or-accent);"></span>
+        <span class="or-accent-text font-bold tracking-wide">TO</span>
+        <span class="or-muted font-normal">Trigger Observer</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openRoomModal()" class="inline-flex items-center gap-1.5 rounded-full border or-accent-outline px-3 py-1.5 text-xs font-medium hover:opacity-85 transition-opacity">
+          <span id="syncDot" class="w-2 h-2 rounded-full" style="background: var(--or-accent);"></span>
+          <span id="roomBadge" class="font-mono">Local</span>
+        </button>
+        <button onclick="toggleTheme()" id="themeBtn" title="Switch Light / Dark Mode" aria-label="Toggle Light/Dark Mode"
+          class="w-8 h-8 rounded-full border or-border or-card flex items-center justify-center or-fg hover:opacity-80 transition-opacity text-xs">☀</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="text-center space-y-2 pt-1">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl border-2 or-accent-border overflow-hidden shadow-sm bg-black select-none">
+        <img src="icon-192.png" alt="TO logo" class="w-full h-full object-cover" />
+      </div>
+      <div>
+        <h1 class="font-serif-display text-3xl font-bold tracking-tight or-fg">Trigger Observer</h1>
+        <p class="font-serif-display italic text-sm or-muted mt-0.5">Pause the spiral · Ride the wave · Pick a $0 swap</p>
+      </div>
+    </section>
+
+    <!-- Step 1: What's Hitting Right Now? -->
+    <section class="rounded-2xl border or-border or-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider or-muted">1. What’s hitting right now?</h2>
+        <span class="text-[11px] or-muted">Tap a trigger</span>
+      </div>
+      <div id="triggerChips" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- Step 2: Instant $0 Healthy Swap Card -->
+    <section class="rounded-2xl border-2 or-accent-border or-card p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="swapCategoryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold or-accent-soft or-accent-text">
+          All Triggers
+        </span>
+        <span id="swapDurationBadge" class="text-xs or-muted font-mono">5 min · $0</span>
+      </div>
+
+      <div id="swapCardBody" class="space-y-2 animate-pop">
+        <h3 id="swapTitle" class="font-serif-display text-2xl font-bold or-fg leading-snug">Cold Water Face Reset</h3>
+        <p id="swapDesc" class="text-sm or-muted leading-relaxed">Splash ice-cold water on your face for 30 seconds or hold an ice cube in your palm. It triggers your dive reflex and physically drops heart rate fast.</p>
+      </div>
+
+      <!-- 90-Second Wave Timer -->
+      <div class="rounded-xl or-bg border or-border p-3 flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs font-semibold or-fg">90-Second Wave Timer</div>
+          <div id="waveHint" class="text-[11px] or-muted">Urges peak &amp; fall in 90s. Breathe in 4 · hold 4 · out 6.</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="waveDisplay" class="font-mono text-base font-bold or-accent-text w-12 text-right">1:30</span>
+          <button id="waveBtn" onclick="toggleWaveTimer()" class="rounded-lg border or-accent-outline px-3 py-1.5 text-xs font-semibold hover:opacity-85 transition-opacity">Start</button>
+        </div>
+      </div>
+
+      <!-- Swap Actions -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="shuffleSwap()" class="rounded-xl border or-border or-card-2 py-2.5 px-3 text-xs font-semibold or-fg hover:opacity-85 transition-opacity">
+          ↻ Shuffle Swap
+        </button>
+        <button onclick="logSwapWin()" class="or-accent-btn rounded-xl py-2.5 px-3 text-xs font-bold hover:opacity-90 transition-opacity">
+          ✓ I Did This Swap
+        </button>
+      </div>
+    </section>
+
+    <!-- Add Your Own $0 Swap -->
+    <section class="rounded-2xl border or-border or-card p-4 space-y-3">
+      <button onclick="toggleCustomForm()" class="w-full flex items-center justify-between text-left">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider or-muted">Add Your Own $0 Swap</h2>
+          <p class="text-[11px] or-muted mt-0.5">Save resets that actually work for you or your partner</p>
+        </div>
+        <span id="customFormChevron" class="text-xs or-accent-text font-bold">+ Add</span>
+      </button>
+
+      <form id="customSwapForm" onsubmit="saveCustomSwap(event)" class="hidden space-y-2.5 pt-2 border-t or-border">
+        <input id="customTitle" type="text" required placeholder="Swap name (e.g., Play 3 acoustic chords on the porch)"
+          class="w-full rounded-xl or-bg border or-border px-3 py-2 text-xs or-fg placeholder:text-zinc-500 focus:outline-none focus:border-[var(--or-accent)]" />
+        <textarea id="customDesc" rows="2" placeholder="Quick step or reminder (optional)"
+          class="w-full rounded-xl or-bg border or-border px-3 py-2 text-xs or-fg placeholder:text-zinc-500 focus:outline-none focus:border-[var(--or-accent)]"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="customTrigger" class="rounded-xl or-bg border or-border px-3 py-2 text-xs or-fg focus:outline-none focus:border-[var(--or-accent)]"></select>
+          <input id="customDuration" type="text" placeholder="Time (e.g. 5 min)" value="5 min"
+            class="rounded-xl or-bg border or-border px-3 py-2 text-xs or-fg placeholder:text-zinc-500 focus:outline-none focus:border-[var(--or-accent)]" />
+        </div>
+        <button type="submit" class="or-accent-btn w-full rounded-xl py-2 text-xs font-bold hover:opacity-90 transition-opacity">
+          Save to Our Swap Deck
+        </button>
+      </form>
+    </section>
+
+    <!-- Trigger Patterns & Win Log -->
+    <section class="rounded-2xl border or-border or-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider or-muted">Pattern Log &amp; Wins</h2>
+        <span id="winCountBadge" class="text-xs font-mono or-accent-text font-semibold">0 swaps logged</span>
+      </div>
+
+      <div id="patternSummary" class="hidden rounded-xl or-bg border or-border p-3 text-xs space-y-1">
+        <div class="or-muted">Most common trigger: <strong id="topTriggerText" class="or-fg"></strong></div>
+        <div class="or-muted">Go-to reset: <strong id="topSwapText" class="or-accent-text"></strong></div>
+      </div>
+
+      <div id="logList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </section>
+
+    <!-- Crisis Grounding Strip -->
+    <section class="rounded-2xl border or-border or-card p-3.5 flex items-center justify-between gap-3 text-xs">
+      <div class="or-muted">
+        <strong class="or-fg">Need a human right now?</strong> Free, confidential 24/7 support.
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="tel:988" class="px-2.5 py-1 rounded-lg border or-border or-card-2 font-semibold or-fg hover:opacity-80">Call 988</a>
+        <a href="tel:18006624357" class="px-2.5 py-1 rounded-lg border or-border or-card-2 font-semibold or-fg hover:opacity-80">SAMHSA</a>
+      </div>
+    </section>
+
+    <!-- hyFen8ed Suite Footer -->
+    <footer class="pt-4 border-t or-border text-center space-y-2.5 pb-4">
+      <p class="font-serif-display italic text-xs or-muted">hyFen8ed presents</p>
+      <div class="flex items-center justify-center gap-2 text-xs">
+        <a href="https://us.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full or-card border or-border or-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">US</a>
+        <span class="px-4 py-1.5 rounded-full or-accent-outline border font-bold tracking-wide">TO</span>
+        <a href="https://and.hyfen8ed.com" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full or-card border or-border or-fg font-semibold tracking-wide hover:opacity-80 transition-opacity">AND</a>
+      </div>
+      <div class="flex items-center justify-center gap-2 text-xs">
+        <a href="https://biblecompass.hyfen8ed.com" target="_blank" rel="noopener"
+          class="px-3.5 py-1.5 rounded-full border font-semibold transition-opacity hover:opacity-85"
+          style="border-color: rgba(217, 119, 6, 0.55); background: rgba(217, 119, 6, 0.14); color: #f59e0b;">Bible Compass</a>
+        <a href="https://www.hyfen8ed.com/" target="_blank" rel="noopener"
+          class="px-3.5 py-1.5 rounded-full border font-semibold transition-opacity hover:opacity-85"
+          style="border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.14); color: #22c55e;">hyFen8ed.com</a>
+      </div>
+      <div class="text-xs or-muted pt-1">© 2026 hyFen8ed</div>
+    </footer>
+  </div>
+
+  <!-- Room Sync Modal -->
+  <div id="roomModal" onclick="if(event.target===this) closeRoomModal()" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border or-border or-card p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-lg font-bold or-fg">Sync With Your US Room</h3>
+        <button onclick="closeRoomModal()" class="text-xs or-muted hover:opacity-80">✕</button>
+      </div>
+      <p class="text-xs or-muted leading-relaxed">
+        Enter the same Room Code you use in <strong class="or-fg">US</strong> (e.g., <span class="font-mono or-accent-text">US-8084</span>) so your custom swaps and pattern log sync live across both phones. Leave blank to stay local-only.
+      </p>
+      <input id="roomCodeInput" type="text" placeholder="US-8084"
+        class="w-full rounded-xl or-bg border or-border px-3 py-2.5 text-sm font-mono uppercase tracking-wider or-fg focus:outline-none focus:border-[var(--or-accent)]" />
+      <div class="flex gap-2">
+        <button onclick="connectRoom()" class="or-accent-btn flex-1 rounded-xl py-2.5 text-xs font-bold hover:opacity-90">Save &amp; Sync</button>
+        <button onclick="disconnectRoom()" class="rounded-xl border or-border px-3.5 py-2.5 text-xs or-muted hover:opacity-80">Local Only</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full or-accent-btn text-xs font-bold shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+    import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+
+    const STORAGE_KEY = 'hyfen8ed_or_v1';
+    const TRIGGERS = [
+      { id: 'all', label: 'All Triggers' },
+      { id: 'craving', label: 'Craving / Urge' },
+      { id: 'overwhelmed', label: 'Overwhelmed / 0%' },
+      { id: 'rsd', label: 'RSD / Rejection Sting' },
+      { id: 'grief', label: 'Grief / Heavy Wave' },
+      { id: 'anger', label: 'Anger / Flooded' },
+      { id: 'restless', label: 'Restless / Bored' },
+      { id: 'latenight', label: 'Late-Night Loop' },
+      { id: 'conflict', label: 'Conflict Tension' }
+    ];
+
+    const DEFAULT_SWAPS = [
+      { id: 's1', trigger: 'craving', duration: '2 min', title: 'Ice-Cold Water Face Reset', desc: 'Splash cold water on your face for 30 seconds or grip an ice cube until it melts. Triggers the mammalian dive reflex and breaks physical urge momentum.' },
+      { id: 's2', trigger: 'craving', duration: '10 min', title: '10-Minute Walk — Leave Your Wallet', desc: 'Step outside right now with just your shoes and phone (playing music or silence). Change rooms, change air, let the craving crest and pass.' },
+      { id: 's3', trigger: 'craving', duration: '5 min', title: 'Sour / Mint Sensory Shock', desc: 'Chew strong mint gum, bite a lemon wedge, or drink a tall glass of freezing cold water slowly. Give your brain an instant sharp sensory shift.' },
+      { id: 's4', trigger: 'overwhelmed', duration: '5 min', title: 'Dark Room + 5-4-3-2-1 Grounding', desc: 'Lie flat, dim the lights, and name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste. Zero decisions required for the next 5 minutes.' },
+      { id: 's5', trigger: 'overwhelmed', duration: '10 min', title: 'Hot Shower Reset', desc: 'Turn the water warm, stand under it, and let your shoulders drop. No phone, no solving problems—just wash the static off.' },
+      { id: 's6', trigger: 'rsd', duration: '3 min', title: 'Fact vs. Story Check', desc: 'Write one sentence of what was actually said, and one sentence of what your brain feared it meant. Ask: "Could they just be tired, not rejecting me?"' },
+      { id: 's7', trigger: 'rsd', duration: '5 min', title: 'Ask for the 10-Second Reassurance', desc: 'Instead of spiraling silently, say out loud: "My brain is telling me we’re not okay—can you tell me we’re good?" Direct beats guessing.' },
+      { id: 's8', trigger: 'grief', duration: '10 min', title: 'One Honest Song + Let It Out', desc: 'Put on one song that matches the weight you’re carrying. Don’t rush past the ache—let yourself breathe through one full track.' },
+      { id: 's9', trigger: 'grief', duration: '5 min', title: 'Weighted Blanket / Hand on Chest', desc: 'Place one hand on your chest and one on your stomach. Take 6 slow breaths (in 4, out 6). Grief doesn’t need a fix—just a safe body to sit in.' },
+      { id: 's10', trigger: 'anger', duration: '3 min', title: '20 Pushups or Wall Push', desc: 'Push hard against a solid wall for 20 seconds or do a fast set of pushups/squats. Burn off the adrenaline before saying a word you’ll regret.' },
+      { id: 's11', trigger: 'anger', duration: '15 min', title: 'Hit Safe Timeout in US', desc: 'Say "I love you, I’m flooded, I need 20 minutes and I will come back." Step into another room until your pulse drops.' },
+      { id: 's12', trigger: 'restless', duration: '10 min', title: 'Pick One Tiny 5-Minute Win', desc: 'Clear one surface, fold 5 shirts, or organize one drawer while playing a favorite track. Small visible progress gives ADHD brains clean dopamine.' },
+      { id: 's13', trigger: 'restless', duration: '15 min', title: 'Voice-Memo Brain Dump', desc: 'Open voice memos and rant, brainstorm, or hum a riff for 3 minutes without filtering. Get the noise out of your head.' },
+      { id: 's14', trigger: 'latenight', duration: '5 min', title: 'Phone Face-Down + Rain/Brown Noise', desc: 'Put the phone across the room playing brown noise or rain. Late-night thoughts lie—nothing needs to be solved after midnight.' },
+      { id: 's15', trigger: 'latenight', duration: '5 min', title: 'One-Line Prayer / Surrender', desc: 'Say aloud: "God, I can’t carry tonight—take the wheel while I sleep." Drop the mental courtroom and rest.' },
+      { id: 's16', trigger: 'conflict', duration: '2 min', title: 'Repair Ritual: Hands + 3 Sentences', desc: 'Hold hands and say: "We made it. I love you. We’re good." Close the open RSD wound before moving on.' },
+      { id: 's17', trigger: 'conflict', duration: '5 min', title: 'Feelings First, Solutions Second', desc: 'Say: "I hear why that hurts. I’m just listening right now—no fixing." Wait until the emotional wave passes.' }
+    ];
+
+    let state = {
+      theme: 'dark',
+      roomCode: '',
+      activeTrigger: 'all',
+      customSwaps: [],
+      logs: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) state = { ...state, ...saved };
+    } catch {}
+
+    let currentSwap = null;
+    let waveSeconds = 90;
+    let waveInterval = null;
+    let db = null;
+    let roomUnsub = null;
+
+    if (window.US_FIREBASE_CONFIG?.databaseURL) {
+      try {
+        const app = initializeApp(window.US_FIREBASE_CONFIG);
+        db = getDatabase(app);
+      } catch (e) { console.warn('Firebase init skipped:', e); }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function syncToCloud() {
+      saveLocal();
+      if (!db || !state.roomCode) return;
+      const clean = sanitizeCode(state.roomCode);
+      set(ref(db, `us_spaces/${clean}/or_data`), {
+        customSwaps: state.customSwaps || [],
+        logs: (state.logs || []).slice(0, 100),
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    function sanitizeCode(code) {
+      return (code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    }
+
+    function subscribeRoom(code) {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      const badge = document.getElementById('roomBadge');
+      const clean = sanitizeCode(code);
+      if (!clean || !db) {
+        badge.textContent = clean || 'Local';
+        return;
+      }
+      badge.textContent = clean;
+      const r = ref(db, `us_spaces/${clean}/or_data`);
+      roomUnsub = onValue(r, (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        state.customSwaps = Array.isArray(data.customSwaps) ? data.customSwaps : [];
+        state.logs = Array.isArray(data.logs) ? data.logs : [];
+        saveLocal();
+        renderLogs();
+      });
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? '☾' : '☀';
+    }
+
+    window.toggleTheme = () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveLocal();
+    };
+
+    function getAllSwaps() {
+      return [...(state.customSwaps || []), ...DEFAULT_SWAPS];
+    }
+
+    function getFilteredSwaps() {
+      const all = getAllSwaps();
+      if (state.activeTrigger === 'all') return all;
+      const filtered = all.filter((s) => s.trigger === state.activeTrigger);
+      return filtered.length ? filtered : all;
+    }
+
+    function renderTriggers() {
+      const wrap = document.getElementById('triggerChips');
+      wrap.innerHTML = TRIGGERS.map((t) => {
+        const active = state.activeTrigger === t.id ? 'chip-active' : 'or-bg or-border or-muted hover:opacity-85';
+        return `<button onclick="selectTrigger('${t.id}')" class="px-3 py-1.5 rounded-full border text-xs transition-all ${active}">${t.label}</button>`;
+      }).join('');
+
+      const sel = document.getElementById('customTrigger');
+      sel.innerHTML = TRIGGERS.filter((t) => t.id !== 'all')
+        .map((t) => `<option value="${t.id}">${t.label}</option>`).join('');
+    }
+
+    window.selectTrigger = (id) => {
+      state.activeTrigger = id;
+      saveLocal();
+      renderTriggers();
+      shuffleSwap(true);
+    };
+
+    window.shuffleSwap = (forceFirst = false) => {
+      const pool = getFilteredSwaps();
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!forceFirst && pool.length > 1 && currentSwap && pick.id === currentSwap.id) {
+        const others = pool.filter((s) => s.id !== currentSwap.id);
+        pick = others[Math.floor(Math.random() * others.length)];
+      }
+      currentSwap = pick;
+      const trigObj = TRIGGERS.find((t) => t.id === pick.trigger) || TRIGGERS[0];
+      document.getElementById('swapCategoryBadge').textContent = trigObj.label;
+      document.getElementById('swapDurationBadge').textContent = `${pick.duration || '5 min'} · $0`;
+      document.getElementById('swapTitle').textContent = pick.title;
+      document.getElementById('swapDesc').textContent = pick.desc || 'Take a steady breath and give yourself this reset.';
+      const body = document.getElementById('swapCardBody');
+      body.classList.remove('animate-pop');
+      void body.offsetWidth;
+      body.classList.add('animate-pop');
+    };
+
+    window.toggleWaveTimer = () => {
+      const btn = document.getElementById('waveBtn');
+      const disp = document.getElementById('waveDisplay');
+      const hint = document.getElementById('waveHint');
+      if (waveInterval) {
+        clearInterval(waveInterval);
+        waveInterval = null;
+        waveSeconds = 90;
+        disp.textContent = '1:30';
+        btn.textContent = 'Start';
+        hint.textContent = 'Urges peak & fall in 90s. Breathe in 4 · hold 4 · out 6.';
+        return;
+      }
+      waveSeconds = 90;
+      btn.textContent = 'Reset';
+      waveInterval = setInterval(() => {
+        waveSeconds--;
+        const m = Math.floor(waveSeconds / 60);
+        const s = String(waveSeconds % 60).padStart(2, '0');
+        disp.textContent = `${m}:${s}`;
+        if (waveSeconds > 60) hint.textContent = 'Inhale slowly (4s)... hold (4s)... exhale (6s)...';
+        else if (waveSeconds > 30) hint.textContent = 'Halfway through the chemical wave. Stay right here.';
+        else if (waveSeconds > 0) hint.textContent = 'Almost through. Notice your shoulders dropping.';
+        else {
+          clearInterval(waveInterval);
+          waveInterval = null;
+          btn.textContent = 'Again';
+          hint.textContent = 'Wave passed. You rode it without giving in.';
+          showToast('90-second wave complete ✓');
+        }
+      }, 1000);
+    };
+
+    window.logSwapWin = () => {
+      if (!currentSwap) return;
+      const trigId = state.activeTrigger !== 'all' ? state.activeTrigger : currentSwap.trigger;
+      const trigLabel = (TRIGGERS.find((t) => t.id === trigId) || { label: 'Reset' }).label;
+      state.logs.unshift({
+        id: 'log_' + Date.now(),
+        trigger: trigLabel,
+        swap: currentSwap.title,
+        ts: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+      });
+      syncToCloud();
+      renderLogs();
+      showToast('Swap logged — proud of you ✓');
+    };
+
+    window.toggleCustomForm = () => {
+      const form = document.getElementById('customSwapForm');
+      const chev = document.getElementById('customFormChevron');
+      const hidden = form.classList.toggle('hidden');
+      chev.textContent = hidden ? '+ Add' : 'Close';
+    };
+
+    window.saveCustomSwap = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('customTitle').value.trim();
+      if (!title) return;
+      const desc = document.getElementById('customDesc').value.trim();
+      const trigger = document.getElementById('customTrigger').value;
+      const duration = document.getElementById('customDuration').value.trim() || '5 min';
+      const item = { id: 'c_' + Date.now(), title, desc, trigger, duration };
+      state.customSwaps.unshift(item);
+      syncToCloud();
+      e.target.reset();
+      toggleCustomForm();
+      state.activeTrigger = trigger;
+      renderTriggers();
+      currentSwap = item;
+      const trigObj = TRIGGERS.find((t) => t.id === trigger) || TRIGGERS[0];
+      document.getElementById('swapCategoryBadge').textContent = trigObj.label;
+      document.getElementById('swapDurationBadge').textContent = `${duration} · $0`;
+      document.getElementById('swapTitle').textContent = title;
+      document.getElementById('swapDesc').textContent = desc || 'Your custom $0 reset.';
+      showToast('Saved to your swap deck ✓');
+    };
+
+    function renderLogs() {
+      const list = document.getElementById('logList');
+      const count = state.logs.length;
+      document.getElementById('winCountBadge').textContent = `${count} swap${count === 1 ? '' : 's'} logged`;
+      const summary = document.getElementById('patternSummary');
+
+      if (!count) {
+        summary.classList.add('hidden');
+        list.innerHTML = `<div class="text-xs or-muted text-center py-4">No resets logged yet. Tap <strong class="or-fg">✓ I Did This Swap</strong> whenever you ride out a wave.</div>`;
+        return;
+      }
+
+      const trigCounts = {};
+      const swapCounts = {};
+      state.logs.forEach((l) => {
+        trigCounts[l.trigger] = (trigCounts[l.trigger] || 0) + 1;
+        swapCounts[l.swap] = (swapCounts[l.swap] || 0) + 1;
+      });
+      const topTrig = Object.entries(trigCounts).sort((a, b) => b[1] - a[1])[0];
+      const topSwap = Object.entries(swapCounts).sort((a, b) => b[1] - a[1])[0];
+      summary.classList.remove('hidden');
+      document.getElementById('topTriggerText').textContent = `${topTrig[0]} (${topTrig[1]}×)`;
+      document.getElementById('topSwapText').textContent = `${topSwap[0]} (${topSwap[1]}×)`;
+
+      list.innerHTML = state.logs.slice(0, 30).map((l) => `
+        <div class="rounded-xl or-bg border or-border px-3 py-2.5 flex items-start justify-between gap-2 text-xs">
+          <div class="space-y-0.5">
+            <div class="font-semibold or-fg">${escapeHtml(l.swap)}</div>
+            <div class="text-[11px] or-muted">${escapeHtml(l.trigger)}</div>
+          </div>
+          <span class="text-[11px] or-muted font-mono shrink-0">${escapeHtml(l.ts)}</span>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    window.openRoomModal = () => {
+      document.getElementById('roomCodeInput').value = state.roomCode || '';
+      document.getElementById('roomModal').classList.remove('hidden');
+    };
+    window.closeRoomModal = () => document.getElementById('roomModal').classList.add('hidden');
+    window.connectRoom = () => {
+      const code = sanitizeCode(document.getElementById('roomCodeInput').value);
+      state.roomCode = code;
+      saveLocal();
+      subscribeRoom(code);
+      if (code) syncToCloud();
+      closeRoomModal();
+      showToast(code ? `Synced with ${code}` : 'Switched to Local Only');
+    };
+    window.disconnectRoom = () => {
+      state.roomCode = '';
+      saveLocal();
+      subscribeRoom('');
+      closeRoomModal();
+      showToast('Local Only mode');
+    };
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    applyTheme();
+    renderTriggers();
+    shuffleSwap(true);
+    renderLogs();
+    subscribeRoom(state.roomCode);
+  </script>
+</body>
+</html>
